@@ -1,0 +1,33 @@
+# This program will output the value of 
+#(g + h) - (i + j), which is -4
+
+.data
+g: .word 1 
+h: .word 2 
+i: .word 3 
+j: .word 4 
+
+outputmsg:.asciz "(g + h) - (i + j) = "
+
+.text
+main:
+    lw t0, g      # load g into t0
+    lw t1, h      # load h into t1
+    add t2, t0, t1   # t2 = g + h
+
+    lw t3, i      #load i into t3
+    lw t4, j      #load j into t4
+    add t5, t3, t4   # t5 = i + j
+
+    sub t6, t2, t5   # t6 = (g+h) - (i+j)
+    
+    li a7, 4      # print string
+    la a0, outputmsg   # load address of string
+    ecall 
+   
+    li a7, 1         # print integer
+    mv a0, t6        # move result into a0
+    ecall
+
+    li a7, 10        # exit
+    ecall

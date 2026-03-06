@@ -1,0 +1,79 @@
+.data
+a: .word 1
+b: .word 2
+c: .word 3
+d: .word 4
+
+outputmsg:.string " result for leaf procedure is "
+outputmsg1:.string " result for non-leaf procedure is "
+
+.text 
+main:
+    lw a0, a    #load a into a0
+    lw a1, b    #load b into a1
+    lw a2, c    #load c into a2
+    lw a3, d    #load d into a3
+
+    jal ra, leaf   # result = leaf(a, b, c, d)
+    mv s0, a0    #save leaf result
+
+    li a7, 4    #print string
+    la a0 outputmsg    #load address of string
+    ecall
+
+    li a7, 1         # print integer
+    mv a0, s0        # move result into a0
+    ecall
+
+    li a7, 11    # newline
+    li a0, 10
+    ecall
+
+    lw a0, d     # a0 = d
+    
+    jal, ra, fact
+    mv s1, a0    # save fact result
+    
+    li a7, 4    #print string
+    la a0 outputmsg1    #load address of string
+    ecall
+
+    li a7, 1         # print integer
+    mv a0, s1        # move result into a0
+    ecall
+
+    li, a7, 10    #exit
+    ecall
+    
+# returns (a + b) - (c + d)
+leaf:
+    add t0, a0, a1 #t0 = a + b
+    add t1, a2, a3 #t1 = c + d
+    sub a0, t0, t1 #a0 = (a + b) - (c + d)
+    ret
+
+# int fact(int n)
+# if (n < 1) return 1;
+# else return n * fact(n-1);
+fact:
+    addi sp, sp, -8
+    sw ra, 4(sp)
+    sw a0, 0(sp)
+
+    li t0, 1
+    blt a0, t0, base_case   # if n < 1, go to base case
+
+    addi a0, a0, -1         # a0 = n - 1
+    jal ra, fact            # fact(n-1)
+
+    lw t1, 0(sp)            # reload original n
+    mul a0, t1, a0          # n * fact(n-1)
+    j fact_done
+
+base_case:
+    li a0, 1
+
+fact_done:
+    lw ra, 4(sp)
+    addi sp, sp, 8
+    ret
